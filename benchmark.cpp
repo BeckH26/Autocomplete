@@ -37,10 +37,7 @@ static long long currentRssKB() {
 }
 #endif
 
-// ─────────────────────────────────────────────────────────────────────────────
 // Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
 using Clock = std::chrono::high_resolution_clock;
 using NS    = std::chrono::nanoseconds;
 
@@ -48,7 +45,6 @@ inline long long nsElapsed(Clock::time_point start) {
     return std::chrono::duration_cast<NS>(Clock::now() - start).count();
 }
 
-/** Generate `n` pseudo-random lowercase words (length 3–12). */
 std::vector<std::string> generateWords(std::size_t n, unsigned seed = 42) {
     std::mt19937 rng(seed);
     std::uniform_int_distribution<int> lenDist(3, 12);
@@ -65,7 +61,6 @@ std::vector<std::string> generateWords(std::size_t n, unsigned seed = 42) {
     return words;
 }
 
-/** Derive a representative set of 1-3 char prefixes from a word list. */
 std::vector<std::string> buildPrefixes(const std::vector<std::string>& words,
                                        std::size_t count = 200) {
     std::mt19937 rng(99);
@@ -81,7 +76,6 @@ std::vector<std::string> buildPrefixes(const std::vector<std::string>& words,
     return prefixes;
 }
 
-/** Compute percentile (0-100) of a sorted latency vector (nanoseconds). */
 double percentile(const std::vector<long long>& sorted, double p) {
     if (sorted.empty()) return 0;
     double idx = p / 100.0 * (sorted.size() - 1);
@@ -230,9 +224,7 @@ void benchmarkScalability() {
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 // main
-// ─────────────────────────────────────────────────────────────────────────────
 
 int main() {
     std::cout << "=== Trie Benchmark ===\n";
@@ -241,7 +233,6 @@ int main() {
     auto words    = generateWords(WORD_COUNT);
     auto prefixes = buildPrefixes(words, 500);
 
-    // ── 1. Insert throughput & latency ──────────────────────────────────────
     printHeader("1. Insert  (throughput + latency)");
     auto ins = benchmarkInsert(words);
     printRow("Throughput",   ins.throughputOpsPerSec, "inserts/sec");
@@ -250,7 +241,6 @@ int main() {
     printRow("p95 latency",  ins.p95Ns         / 1e3, "µs");
     printRow("p99 latency",  ins.p99Ns         / 1e3, "µs");
 
-    // ── 2. Lookup throughput & latency ──────────────────────────────────────
     printHeader("2. Lookup / getTopN(5)  (throughput + latency)");
     auto lkp = benchmarkLookup(words, prefixes);
     printRow("Throughput",   lkp.throughputOpsPerSec, "lookups/sec");
@@ -259,7 +249,6 @@ int main() {
     printRow("p95 latency",  lkp.p95Ns         / 1e3, "µs");
     printRow("p99 latency",  lkp.p99Ns         / 1e3, "µs");
 
-    // ── 3. Memory ────────────────────────────────────────────────────────────
     printHeader("3. Memory Usage");
     auto mem = benchmarkMemory(words);
     if (mem.baselineRssKB > 0) {
